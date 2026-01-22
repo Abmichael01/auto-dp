@@ -28,7 +28,7 @@ export async function GET(
     const sendLine = (line: string, source: 'app' | 'nginx') => {
         if (line.trim()) {
             const prefix = source === 'nginx' ? '[HTTP] ' : '';
-            writer.write(encoder.encode(`data: ${JSON.stringify(prefix + line)}\n\n`));
+            writer.write(encoder.encode(`data: ${prefix + line}\n\n`));
         }
     };
 
