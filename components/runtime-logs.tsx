@@ -428,9 +428,6 @@ function HttpLogLine({ log }: { log: LogEntry }) {
           <span className="text-zinc-300 truncate font-medium text-sm" title={http.path}>
             {http.path}
           </span>
-          <span className="text-zinc-300 truncate font-medium text-sm" title={http.path}>
-            {http.path}
-          </span>
           {queryParamCount > 0 && (
             <Badge variant="secondary" className="h-4 px-1 text-[9px] bg-zinc-800 text-zinc-400 gap-0.5 font-normal">
               <span>?</span>
