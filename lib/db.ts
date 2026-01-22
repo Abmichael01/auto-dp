@@ -1,9 +1,5 @@
-import { PrismaClient } from '@prisma/client'
+// Export db module (JSON storage backend)
+export { db } from './db/index';
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
-}
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient()
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+// For backwards compatibility, export as prisma as well
+export { db as prisma } from './db/index';

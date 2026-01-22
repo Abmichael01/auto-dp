@@ -41,3 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 /lib/generated/prisma
+
+# Runtime artifacts
+dev.db
+*.db
+*.db-shm
+*.db-wal
+/logs
+
+# JSON data storage (contains sensitive info)
+/data

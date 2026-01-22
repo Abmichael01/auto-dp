@@ -1,0 +1,13 @@
+Pulling latest changes...
+[GIT] 
+fatal: detected dubious ownership in repository at '/srv/backend'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /srv/backend
+
+
+ERROR: Pull failed: fatal: detected dubious ownership in repository at '/srv/backend'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /srv/backend
+

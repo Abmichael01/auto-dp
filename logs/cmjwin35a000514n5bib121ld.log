@@ -1,0 +1,12 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] 
+Command failed: /root/.local/bin/poetry install --no-root
+
+
+ERROR: Install failed: Command failed: /root/.local/bin/poetry install --no-root
+

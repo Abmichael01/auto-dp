@@ -9,22 +9,39 @@ export async function POST(req: NextRequest) {
         const bodyText = await req.text();
         // Try parsing JSON, but body might be empty if query params used
         let payload: any = {};
-        try { payload = JSON.parse(bodyText); } catch {}
-        
+        try { payload = JSON.parse(bodyText); } catch { }
+
         const query = req.nextUrl.searchParams;
-        
+
         // 1. Identify Repo
-        // GitHub: repository.name
-        // Manual: ?repo=name OR body.repo
+        // GitHub: repository.name and repository.full_name
         const repoName = payload.repository?.name || query.get('repo') || payload.repo;
-        
+        const fullRepoName = payload.repository?.full_name; // e.g. "owner/repo"
+
         if (!repoName) {
             return NextResponse.json({ error: 'Repository name not found. Use ?repo=name or GitHub webhook.' }, { status: 400 });
         }
 
-        const project = await prisma.project.findUnique({ where: { name: repoName } });
+        // Try to find by name directly first
+        let project = await prisma.project.findUnique({ where: { name: repoName } });
+
+        // If not found, try to find by repoUrl using full_name or name
         if (!project) {
-            return NextResponse.json({ error: `Project '${repoName}' not found.` }, { status: 404 });
+            // We fetch all projects to check repoUrl (safest given url variations)
+            // Or use contains if database supports it. SQLite/Postgres do.
+            // Let's try to match the end of repoUrl
+            const projects = await prisma.project.findMany();
+            project = projects.find((p: any) => {
+                if (fullRepoName && p.repoUrl.endsWith(fullRepoName)) return true;
+                if (fullRepoName && p.repoUrl.endsWith(fullRepoName + '.git')) return true;
+                if (p.repoUrl.endsWith('/' + repoName)) return true;
+                if (p.repoUrl.endsWith('/' + repoName + '.git')) return true;
+                return false;
+            }) || null;
+        }
+
+        if (!project) {
+            return NextResponse.json({ error: `Project not found for repo '${repoName}' ("${fullRepoName}"). Ensure valid 'repoUrl' in your project settings.` }, { status: 404 });
         }
 
         // 2. Authenticate
@@ -61,10 +78,10 @@ export async function POST(req: NextRequest) {
         // Fire and forget build
         runBuildProcess(deployment.id, project.id, project.name, project.preset, project.port).catch(console.error);
 
-        return NextResponse.json({ 
-            success: true, 
-            message: 'Deployment triggered', 
-            deploymentId: deployment.id 
+        return NextResponse.json({
+            success: true,
+            message: 'Deployment triggered',
+            deploymentId: deployment.id
         });
 
     } catch (error: any) {

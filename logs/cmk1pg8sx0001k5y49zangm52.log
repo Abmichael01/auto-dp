@@ -1,0 +1,51 @@
+Pulling latest changes...
+[GIT] Updating 3d9893c..7054592
+Fast-forward
+ README.md                                          |  11 +
+ api/admin.py                                       | 115 ++-
+ api/authentication.py                              |  11 +-
+ ...ose_cbtexamcode_access_end_datetime_and_more.py | 101 +++
+ ...slip_application_seat_nu_f89473_idx_and_more.py |  36 +
+ ...slip_application_exam_ha_d155ba_idx_and_more.py |  30 +
+ api/models/__init__.py                             |  12 +-
+ api/models/academic.py                             |  89 ++
+ api/models/fee.py                                  | 103 +++
+ api/models/student.py                              |  21 +
+ api/permissions.py                                 |  17 +
+ api/serializers/admission.py                       | 268 ++++++
+ api/serializers/student.py                         |   6 +-
+ api/services/admission_service.py                  | 432 +++++++++
+ api/services/cbt_passcode.py                       |  26 +-
+ api/services/cbt_session.py                        |  18 +-
+ api/templates/emails/application_submitted.html    | 114 +++
+ api/urls/__init__.py                               |   4 +
+ api/urls/admission.py                              |  69 ++
+ api/utils/slip_generator.py                        | 233 +++++
+ api/views/admission.py                             | 977 +++++++++++++++++++++
+ api/views/auth.py                                  |   2 +-
+ pyproject.toml                                     |   4 +-
+ serverConfig/settings.py                           |  12 +
+ 24 files changed, 2689 insertions(+), 22 deletions(-)
+ create mode 100644 README.md
+ create mode 100644 api/migrations/0034_paymentpurpose_cbtexamcode_access_end_datetime_and_more.py
+ create mode 100644 api/migrations/0035_remove_applicationslip_application_seat_nu_f89473_idx_and_more.py
+ create mode 100644 api/migrations/0036_remove_applicationslip_application_exam_ha_d155ba_idx_and_more.py
+ create mode 100644 api/serializers/admission.py
+ create mode 100644 api/services/admission_service.py
+ create mode 100644 api/templates/emails/application_submitted.html
+ create mode 100644 api/urls/admission.py
+ create mode 100644 api/utils/slip_generator.py
+ create mode 100644 api/views/admission.py
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] Installing dependencies from lock file
+
+
+pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.
+
+
+ERROR: Install failed: 
+pyproject.toml changed significantly since poetry.lock was last generated. Run `poetry lock` to fix the lock file.
+

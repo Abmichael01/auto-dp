@@ -1,0 +1,33 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] Installing dependencies from lock file
+
+Package operations: 1 install, 0 updates, 0 removals
+
+  - Installing qrcode (8.2)
+
+
+Building app in /srv/backend...
+[BUILD] Operations to perform:
+  Apply all migrations: admin, api, auth, contenttypes, sessions
+Running migrations:
+  Applying api.0034_paymentpurpose_cbtexamcode_access_end_datetime_and_more... OK
+  Applying api.0035_remove_applicationslip_application_seat_nu_f89473_idx_and_more... OK
+  Applying api.0036_remove_applicationslip_application_exam_ha_d155ba_idx_and_more... OK
+
+
+Starting application...
+[START] [PM2] Starting /usr/bin/bash in fork_mode (1 instance)
+[PM2] Done.
+┌────┬────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name       │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 0  │ backend    │ default     │ N/A     │ fork    │ 105700   │ 0s     │ 0    │ online    │ 0%       │ 9.4mb    │ deployer │ disabled │
+└────┴────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+
+
+Deployment successful!

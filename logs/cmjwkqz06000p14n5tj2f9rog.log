@@ -1,0 +1,7 @@
+Pulling latest changes...
+[GIT] 
+fatal: could not read Username for 'https://github.com': Input/output error
+
+
+ERROR: Pull failed: fatal: could not read Username for 'https://github.com': Input/output error
+

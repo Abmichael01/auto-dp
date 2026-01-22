@@ -1,0 +1,22 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] Installing dependencies from lock file
+
+No dependencies to install or update
+
+
+Starting application...
+[START] [PM2] Starting /usr/bin/bash in fork_mode (1 instance)
+[PM2] Done.
+┌────┬────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name       │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 0  │ backend    │ default     │ N/A     │ fork    │ 25200    │ 0s     │ 0    │ online    │ 0%       │ 8.3mb    │ deployer │ disabled │
+└────┴────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+
+
+Deployment successful!

@@ -1,0 +1,11 @@
+Pulling latest changes...
+[GIT] 
+From https://github.com/Abmichael01/shining-light-backend
+   4a93d3f..c8205bb  main       -> origin/main
+error: cannot update the ref 'refs/remotes/origin/main': unable to append to '.git/logs/refs/remotes/origin/main': Permission denied
+
+
+ERROR: Pull failed: From https://github.com/Abmichael01/shining-light-backend
+   4a93d3f..c8205bb  main       -> origin/main
+error: cannot update the ref 'refs/remotes/origin/main': unable to append to '.git/logs/refs/remotes/origin/main': Permission denied
+

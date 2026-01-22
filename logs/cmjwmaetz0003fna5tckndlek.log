@@ -1,0 +1,134 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/frontend...
+[INSTALL] Lockfile is up to date, resolution step is skipped
+Already up to date
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @tailwindcss/oxide@4.1.7, es5-ext@0.10.64,          │
+│   ffi-napi@4.0.3, ref-napi@3.0.3, sharp@0.34.4, unrs-resolver@1.7.2.         │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1s using pnpm v10.27.0
+
+
+Building Next.js app in /srv/frontend...
+[BUILD] 
+> shining-light@0.1.0 build /srv/frontend
+> next build
+
+   ▲ Next.js 16.0.0 (Turbopack)
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 20.6s
+   Skipping validation of types
+   Collecting page data ...
+   Generating static pages (0/58) ...
+   Generating static pages (14/58) 
+   Generating static pages (28/58) 
+   Generating static pages (43/58) 
+ ✓ Generating static pages (58/58) in 2.0s
+   Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /administration
+├ ○ /anthem
+├ ○ /calendar
+├ ○ /contact
+├ ○ /curriculum
+├ ○ /facilities
+├ ○ /fees
+├ ○ /history
+├ ○ /how-to-apply
+├ ○ /open-days
+├ ○ /portals/cbt
+├ ○ /portals/cbt/dashboard
+├ ƒ /portals/cbt/exam/[examId]/completed
+├ ƒ /portals/cbt/exam/[examId]/instructions
+├ ƒ /portals/cbt/exam/[examId]/review
+├ ƒ /portals/cbt/exam/[examId]/test
+├ ○ /portals/cbt/login
+├ ○ /portals/cbt/practice
+├ ○ /portals/login
+├ ○ /portals/staff
+├ ○ /portals/staff/profile
+├ ○ /portals/staff/profile/edit
+├ ○ /portals/staff/students
+├ ƒ /portals/staff/students/[id]
+├ ƒ /portals/staff/students/[id]/edit
+├ ○ /portals/student
+├ ○ /portals/student/results
+├ ○ /portals/student/subject-registration
+├ ○ /portals/student/subjects
+├ ○ /requirements
+├ ○ /results
+├ ○ /school-admin
+├ ○ /school-admin/applications
+├ ƒ /school-admin/applications/[id]
+├ ○ /school-admin/assignments
+├ ○ /school-admin/classes
+├ ○ /school-admin/clubs
+├ ○ /school-admin/departments
+├ ○ /school-admin/exams
+├ ƒ /school-admin/exams/[id]
+├ ○ /school-admin/exams/halls
+├ ○ /school-admin/exams/new
+├ ○ /school-admin/exams/passcodes
+├ ○ /school-admin/fee-payments
+├ ○ /school-admin/fee-types
+├ ○ /school-admin/fees
+├ ○ /school-admin/grades
+├ ○ /school-admin/loans
+├ ƒ /school-admin/loans/[id]
+├ ○ /school-admin/login
+├ ○ /school-admin/question-bank
+├ ƒ /school-admin/question-bank/[schoolId]/[subjectId]
+├ ○ /school-admin/salary-grades
+├ ○ /school-admin/salary-payments
+├ ○ /school-admin/schools
+├ ○ /school-admin/sessions
+├ ○ /school-admin/staff
+├ ƒ /school-admin/staff/[id]
+├ ƒ /school-admin/staff/[id]/edit
+├ ○ /school-admin/staff/register-new
+├ ○ /school-admin/students
+├ ƒ /school-admin/students/[id]
+├ ƒ /school-admin/students/[id]/edit
+├ ○ /school-admin/students/register-new
+├ ○ /school-admin/subject-groups
+├ ○ /school-admin/subjects
+├ ƒ /school-admin/subjects/[id]
+├ ƒ /school-admin/subjects/[id]/exam/new
+├ ○ /subjects
+└ ○ /virtual-tour
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+
+Starting application...
+[START] [32m[PM2] [39mStarting /usr/bin/bash in fork_mode (1 instance)
+[32m[PM2] [39mDone.
+┌────┬───────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name              │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼───────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ [1m[36m0[39m[22m  │ auto-dp-server    │ default     │ N/A     │ [7m[1mfork[22m[27m    │ 166664   │ 2m     │ 2    │ [32m[1monline[22m[39m    │ 0%       │ 89.5mb   │ [1mdeployer[22m │ [90mdisabled[39m │
+│ [1m[36m1[39m[22m  │ frontend          │ default     │ N/A     │ [7m[1mfork[22m[27m    │ 167850   │ 0s     │ 0    │ [32m[1monline[22m[39m    │ 0%       │ 2.9mb    │ [1mdeployer[22m │ [90mdisabled[39m │
+└────┴───────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+
+
+Deployment successful!

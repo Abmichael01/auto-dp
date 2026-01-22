@@ -1,0 +1,14 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] 
+Command failed: poetry install --no-root
+/bin/sh: 1: poetry: not found
+
+
+ERROR: Install failed: Command failed: poetry install --no-root
+/bin/sh: 1: poetry: not found
+

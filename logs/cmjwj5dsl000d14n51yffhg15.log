@@ -1,0 +1,81 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] Installing dependencies from lock file
+
+Package operations: 57 installs, 0 updates, 0 removals
+
+  - Installing pycairo (1.29.0)
+  - Installing cssselect2 (0.8.0)
+  - Installing django (5.2.9)
+  - Installing iniconfig (2.3.0)
+  - Installing jsonschema-specifications (2025.9.1)
+  - Installing lxml (6.0.2)
+  - Installing packaging (25.0)
+  - Installing pluggy (1.6.0)
+  - Installing pygments (2.19.2)
+  - Installing pyhanko-certvalidator (0.29.0)
+  - Installing pyyaml (6.0.3)
+  - Installing reportlab (4.4.7)
+  - Installing rlpycairo (0.4.0)
+  - Installing six (1.17.0)
+  - Installing typing-extensions (4.15.0)
+  - Installing tzlocal (5.3.1)
+  - Installing click (8.3.1)
+  - Installing djangorestframework (3.16.1)
+  - Installing inflection (0.5.1)
+  - Installing arabic-reshaper (3.0.0)
+  - Installing html5lib (1.1)
+  - Installing greenlet (3.3.0)
+  - Installing jsonschema (4.25.1)
+  - Installing mccabe (0.7.0)
+  - Installing mypy-extensions (1.1.0)
+  - Installing pathspec (0.12.1)
+  - Installing platformdirs (4.5.1)
+  - Installing pycodestyle (2.14.0)
+  - Installing pyee (13.0.0)
+  - Installing pyflakes (3.4.0)
+  - Installing pyhanko (0.32.0)
+  - Installing pyjwt (2.10.1)
+  - Installing pypdf (6.5.0)
+  - Installing pytest (8.4.2)
+  - Installing python-bidi (0.6.7)
+  - Installing pytokens (0.3.0)
+  - Installing redis (7.1.0)
+  - Installing svglib (1.6.0)
+  - Installing tzdata (2025.3)
+  - Installing uritemplate (4.2.0)
+  - Installing dj-rest-auth (7.0.1)
+  - Installing black (25.12.0)
+  - Installing django-filter (25.2)
+  - Installing django-cors-headers (4.9.0)
+  - Installing bleach (6.3.0)
+  - Installing django-redis (6.0.0)
+  - Installing djangorestframework-simplejwt (5.5.1)
+  - Installing drf-spectacular (0.28.0)
+  - Installing faker (37.12.0)
+  - Installing flake8 (7.3.0)
+  - Installing gunicorn (23.0.0)
+  - Installing isort (6.1.0)
+  - Installing playwright (1.57.0)
+  - Installing psycopg2-binary (2.9.11)
+  - Installing pytest-django (4.11.1)
+  - Installing python-dotenv (1.2.1)
+  - Installing xhtml2pdf (0.2.17)
+
+
+Starting application...
+[START] [32m[PM2] [39mStarting /usr/bin/bash in fork_mode (1 instance)
+[32m[PM2] [39mDone.
+┌────┬──────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name             │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼──────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ [1m[36m1[39m[22m  │ backend          │ default     │ N/A     │ [7m[1mfork[22m[27m    │ 133452   │ 0s     │ 0    │ [32m[1monline[22m[39m    │ 0%       │ 5.9mb    │ [1mroot[22m     │ [90mdisabled[39m │
+│ [1m[36m0[39m[22m  │ shining-light    │ default     │ N/A     │ [7m[1mfork[22m[27m    │ 0        │ 0      │ 15   │ [31m[1mstopped[22m[39m   │ 0%       │ 0b       │ [1mroot[22m     │ [90mdisabled[39m │
+└────┴──────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+
+
+Deployment successful!

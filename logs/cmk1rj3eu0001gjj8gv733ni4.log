@@ -1,0 +1,34 @@
+Pulling latest changes...
+[GIT] Already up to date.
+
+
+Stopping process...
+Installing dependencies in /srv/backend...
+[INSTALL] Installing dependencies from lock file
+
+No dependencies to install or update
+
+
+Building app in /srv/backend...
+[BUILD] Operations to perform:
+  Apply all migrations: admin, api, auth, contenttypes, sessions
+Running migrations:
+  No migrations to apply.
+
+
+Starting application...
+[START] [PM2] Starting /usr/bin/bash in fork_mode (1 instance)
+[PM2] Done.
+┌────┬────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name       │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 0  │ backend    │ default     │ N/A     │ fork    │ 120543   │ 0s     │ 0    │ online    │ 0%       │ 11.7mb   │ deployer │ disabled │
+└────┴────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+
+
+Deployment successful!
+Configuring webhook...
+Deleting existing webhook: 590040047 (https://shininglightschoolsijebuode.com/auto-dp-admin/api/webhooks/deploy)
+Creating new webhook for https://shininglightschoolsijebuode.com/auto-dp-admin/api/webhooks/deploy...
+Webhook created successfully.
+Webhook configured.

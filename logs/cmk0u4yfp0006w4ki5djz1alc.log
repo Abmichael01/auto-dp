@@ -1,0 +1,5 @@
+Pulling latest changes...
+[GIT] 
+spawn /bin/sh ENOENT
+
+ERROR: Pull failed: spawn /bin/sh ENOENT

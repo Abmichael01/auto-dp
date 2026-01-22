@@ -1,0 +1,11 @@
+Pulling latest changes...
+[GIT] 
+error: insufficient permission for adding an object to repository database .git/objects
+fatal: failed to write object
+fatal: unpack-objects failed
+
+
+ERROR: Pull failed: error: insufficient permission for adding an object to repository database .git/objects
+fatal: failed to write object
+fatal: unpack-objects failed
+
