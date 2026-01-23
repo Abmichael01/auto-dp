@@ -40,8 +40,9 @@ export async function runBuildProcess(deploymentId: string, projectId: string, a
 
         if (options.isFirstRun && options.repoUrl) {
             // Clone
-            await appendLog(`Cloning repository from ${options.repoUrl}...\n`);
-            const cloneRes = await AppManager.clone(options.repoUrl, appName);
+            const subdirMsg = project.subdirectory ? ` (subdirectory: ${project.subdirectory})` : '';
+            await appendLog(`Cloning repository from ${options.repoUrl}${subdirMsg}...\n`);
+            const cloneRes = await AppManager.clone(options.repoUrl, appName, project.subdirectory || undefined);
             await appendLog(`[GIT] ${cloneRes.stdout}\n${cloneRes.stderr}\n`);
             if (!cloneRes.success) throw new Error(`Clone failed: ${cloneRes.stderr || (cloneRes as any).error}`);
         } else {

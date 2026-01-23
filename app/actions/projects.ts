@@ -28,6 +28,7 @@ export async function deployApp(prevState: any, formData: FormData) {
     const repoUrl = formData.get('repoUrl') as string;
     const domain = formData.get('domain') as string;
     const portInput = formData.get('port') as string;
+    const subdirectory = formData.get('subdirectory') as string | null;
     const startCommand = formData.get('startCommand') as string;
     const preset = formData.get('preset') as string || 'other';
 
@@ -40,7 +41,7 @@ export async function deployApp(prevState: any, formData: FormData) {
         const port = portInput?.trim() ? parseInt(portInput) : await generateAvailablePort();
 
         const project = await prisma.project.create({
-            data: { name, repoUrl, domain, port, preset, status: 'deploying', webhookSecret: crypto.randomUUID() }
+            data: { name, repoUrl, subdirectory: subdirectory || undefined, domain, port, preset, status: 'deploying', webhookSecret: crypto.randomUUID() }
         });
 
         const deployment = await prisma.deployment.create({

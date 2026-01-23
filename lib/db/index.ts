@@ -6,6 +6,7 @@ export interface Project {
     id: string;
     name: string;
     repoUrl: string;
+    subdirectory?: string | null; // Optional: subdirectory path for monorepos
     domain: string | null;
     port: number;
     preset: string;

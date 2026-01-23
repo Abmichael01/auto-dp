@@ -14,6 +14,7 @@ model Project {
   id        String   @id @default(cuid())
   name      String   @unique
   repoUrl   String
+  subdirectory String? // Optional: subdirectory path for monorepos (e.g. "/frontend")
   domain    String? // e.g. "myapp.com"
   port      Int      @default(3000)
   preset    String   @default("other") // "nextjs", "django", "other"

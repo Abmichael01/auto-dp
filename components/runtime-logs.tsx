@@ -147,9 +147,9 @@ export function RuntimeLogs({ projectName }: RuntimeLogsProps) {
     const id = Date.now() + Math.random();
 
     // Check if it's an HTTP access log (starts with [HTTP])
-    if (line.startsWith('[HTTP] ') || line.startsWith('"[HTTP] ')) {
-      const cleanLine = line.replace(/^"\[HTTP\]\s*/, '[HTTP] ').replace(/^"\[HTTP\]\s*/, '').replace(/"$/, '');
-      const httpData = parseNginxAccessLog(cleanLine.replace('[HTTP] ', ''));
+    if (line.startsWith('[HTTP] ')) {
+      const httpLine = line.substring(7); // Remove '[HTTP] ' prefix
+      const httpData = parseNginxAccessLog(httpLine);
 
       if (httpData) {
         return {

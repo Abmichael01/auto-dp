@@ -39,6 +39,10 @@ const formSchema = z.object({
         message: "Please enter a valid Git URL.",
     }),
     preset: z.string(),
+    subdirectory: z.string().optional().refine(
+        (val) => !val || val.startsWith('/'),
+        { message: "Subdirectory must start with / (e.g., /frontend)" }
+    ),
     startCommand: z.string().optional(),
     domain: z.string().optional(),
 })
@@ -57,6 +61,7 @@ export default function DeployPage() {
             name: "",
             repoUrl: "",
             preset: "other",
+            subdirectory: "",
             startCommand: "",
             domain: ""
         },
@@ -70,6 +75,7 @@ export default function DeployPage() {
         formData.append('name', values.name);
         formData.append('repoUrl', values.repoUrl);
         formData.append('preset', values.preset);
+        if (values.subdirectory) formData.append('subdirectory', values.subdirectory);
         if (values.startCommand) formData.append('startCommand', values.startCommand);
         if (values.domain) formData.append('domain', values.domain);
 
@@ -154,6 +160,21 @@ export default function DeployPage() {
                                             <FormControl>
                                                 <Input placeholder="https://github.com/..." {...field} className="w-full bg-white/5 border-white/10 rounded-lg font-mono text-sm" />
                                             </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="subdirectory"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Project Path <span className="text-muted-foreground text-xs">(Optional)</span></FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="/frontend" {...field} className="w-full bg-white/5 border-white/10 rounded-lg font-mono" />
+                                            </FormControl>
+                                            <FormDescription>For monorepos: path to subdirectory (e.g., /api, /web)</FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}

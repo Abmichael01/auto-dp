@@ -7,7 +7,7 @@ import { System } from './core';
 export class AppManager {
     static APPS_DIR = '/srv';
 
-    static async clone(repoUrl: string, appName: string) {
+    static async clone(repoUrl: string, appName: string, subdirectory?: string) {
         await fs.mkdir(this.APPS_DIR, { recursive: true });
         const appPath = path.join(this.APPS_DIR, appName);
         try {
@@ -15,6 +15,20 @@ export class AppManager {
             return { success: false, error: 'App already exists', stdout: '', stderr: 'App already exists' };
         } catch { }
 
+        // If subdirectory specified, use sparse-checkout
+        if (subdirectory) {
+            // Create temp directory for clone
+            const result = await System.run(`git clone --filter=blob:none --sparse ${repoUrl} ${appName}`, this.APPS_DIR);
+            if (!result.success) return result;
+
+            // Configure sparse checkout
+            const sparseCheckout = await System.run(`git sparse-checkout set ${subdirectory}`, appPath);
+            if (!sparseCheckout.success) return sparseCheckout;
+
+            return { success: true, stdout: `Cloned subdirectory ${subdirectory}`, stderr: '' };
+        }
+
+        // Normal full clone
         return await System.run(`git clone ${repoUrl} ${appName}`, this.APPS_DIR);
     }
 
