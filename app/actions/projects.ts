@@ -49,7 +49,7 @@ export async function deployApp(prevState: any, formData: FormData) {
         });
 
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
-        const webhookConfig = { url: `${appUrl}/api/webhooks/deploy`, secret: project.webhookSecret };
+        const webhookConfig = { url: `${appUrl}/auto-dp-admin/api/webhooks/deploy`, secret: project.webhookSecret };
 
         // Async build
         runBuildProcess(deployment.id, project.id, name, preset, port, { isFirstRun: true, repoUrl, webhookConfig }).catch(console.error);
