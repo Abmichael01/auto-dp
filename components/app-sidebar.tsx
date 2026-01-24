@@ -31,7 +31,7 @@ export function AppSidebar() {
     const items = [
         {
             title: "Overview",
-            url: "/",
+            url: "/dashboard",
             icon: Home,
         },
         {

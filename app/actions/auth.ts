@@ -9,7 +9,7 @@ export async function authenticate(
 ) {
   try {
     const data = Object.fromEntries(formData);
-    await signIn('credentials', { ...data, redirectTo: '/dashboard' });
+    await signIn('credentials', { ...data, redirectTo: '/auto-dp-admin/dashboard' });
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {
