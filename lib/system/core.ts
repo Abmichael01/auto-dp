@@ -7,6 +7,9 @@ const execAsync = promisify(exec);
 
 export class System {
     static async run(command: string, cwd?: string, env: Record<string, string> = {}, onLog?: (log: string) => void) {
+        const { readJSON } = await import('../storage'); // Dynamic import to be safe
+        const config = await readJSON<Record<string, string>>('config.json');
+        const platformUser = config?.PLATFORM_USER || 'deployer';
         const currentUser = os.userInfo().username;
 
         const envString = Object.entries(env)
@@ -18,9 +21,19 @@ export class System {
 
         let finalCommand = fullCommand;
 
-        if (currentUser !== 'deployer') {
+        // If we are not the target user, sudo as them
+        // But if we are root, we can sudo to anyone.
+        // If we represent the platform (e.g. running as 'deployer' or 'ubuntu'), 
+        // and we want to run AS 'platformUser' (which might be the same).
+
+        // Logic:
+        // The goal is to enforce running as 'platformUser'.
+        // If current user IS 'platformUser', run directly.
+        // If current user IS NOT 'platformUser', try to sudo to 'platformUser'.
+
+        if (currentUser !== platformUser) {
             const safeCommand = fullCommand.replace(/'/g, "'\\''");
-            finalCommand = `sudo -u deployer bash -c '${safeCommand}'`;
+            finalCommand = `sudo -u ${platformUser} bash -c '${safeCommand}'`;
         }
 
         return new Promise<{ success: boolean, stdout: string, stderr: string }>((resolve) => {
@@ -72,24 +85,50 @@ export class System {
     }
 
     static async runWithInput(command: string, input: string, cwd?: string) {
-        const childProcess = require('child_process');
+        const { spawn } = require('child_process');
+        const { readJSON } = await import('../storage');
+        const config = await readJSON<Record<string, string>>('config.json');
+        const platformUser = config?.PLATFORM_USER || 'deployer';
         const currentUser = os.userInfo().username;
 
         let finalCommand = command;
+        let args: string[] = [];
 
-        if (currentUser !== 'deployer') {
+        // Simple parsing for spawn (not perfect but robust for our usage)
+        // Actually, running via bash -c is safer for complex commands
+        const useShell = true;
+
+        if (currentUser !== platformUser) {
             const safeCommand = command.replace(/'/g, "'\\''");
-            finalCommand = `sudo -u deployer bash -c '${safeCommand}'`;
+            finalCommand = `sudo`;
+            args = ['-u', platformUser, 'bash', '-c', safeCommand];
+        } else {
+            // Run directly in shell
+            finalCommand = 'bash';
+            args = ['-c', command];
         }
 
         return new Promise<{ success: boolean, stdout: string, stderr: string }>((resolve) => {
-            const child = childProcess.exec(finalCommand, { cwd }, (error: any, stdout: string, stderr: string) => {
-                resolve({ success: !error, stdout, stderr: error ? error.message : stderr });
-            });
+            const child = spawn(finalCommand, args, { cwd });
+
+            let stdout = '';
+            let stderr = '';
+
             if (input) {
                 child.stdin.write(input);
                 child.stdin.end();
             }
+
+            child.stdout.on('data', (data: any) => stdout += data.toString());
+            child.stderr.on('data', (data: any) => stderr += data.toString());
+
+            child.on('close', (code: number) => {
+                resolve({ success: code === 0, stdout, stderr });
+            });
+
+            child.on('error', (err: any) => {
+                resolve({ success: false, stdout, stderr: err.message });
+            });
         });
     }
 }

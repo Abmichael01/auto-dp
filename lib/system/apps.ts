@@ -39,15 +39,22 @@ export class AppManager {
 
     static async install(appName: string, preset: string = 'other', onLog?: (log: string) => void) {
         const appPath = path.join(this.APPS_DIR, appName);
+
+        const { readJSON } = await import('../storage');
+        const config = await readJSON<Record<string, string>>('config.json');
+        const user = config?.PLATFORM_USER || 'deployer';
+        const homeDir = user === 'root' ? '/root' : `/home/${user}`;
+
         if (preset === 'django') {
             try {
                 await fs.access(path.join(appPath, 'pyproject.toml'));
                 const env = { POETRY_VIRTUALENVS_IN_PROJECT: 'true' };
-                const installRes = await System.run('/home/deployer/.local/bin/poetry install --no-root', appPath, env, onLog);
+                const poetryPath = `${homeDir}/.local/bin/poetry`;
+                const installRes = await System.run(`${poetryPath} install --no-root`, appPath, env, onLog);
 
                 if (!installRes.success && installRes.stderr.includes('pyproject.toml changed significantly')) {
-                    await System.run('/home/deployer/.local/bin/poetry lock', appPath, {}, onLog);
-                    return await System.run('/home/deployer/.local/bin/poetry install --no-root', appPath, env, onLog);
+                    await System.run(`${poetryPath} lock`, appPath, {}, onLog);
+                    return await System.run(`${poetryPath} install --no-root`, appPath, env, onLog);
                 }
                 return installRes;
             } catch {
@@ -62,9 +69,13 @@ export class AppManager {
         const appPath = path.join(this.APPS_DIR, appName);
         const buildEnv = { NODE_ENV: 'production' };
 
+        const { readJSON } = await import('../storage');
+        const config = await readJSON<Record<string, string>>('config.json');
+        const user = config?.PLATFORM_USER || 'deployer';
+
         if (preset === 'nextjs') {
-            if (os.userInfo().username === 'deployer') {
-                await System.run(`sudo chown -R deployer:deployer ${appPath}`, undefined, {}, onLog);
+            if (os.userInfo().username === user) {
+                await System.run(`sudo chown -R ${user}:${user} ${appPath}`, undefined, {}, onLog);
             }
             return await System.run('pnpm build', appPath, buildEnv, onLog);
         }
@@ -72,7 +83,10 @@ export class AppManager {
         if (preset === 'django') {
             let usePoetry = false;
             try { await fs.access(path.join(appPath, 'pyproject.toml')); usePoetry = true; } catch { }
-            const python = usePoetry ? '/home/deployer/.local/bin/poetry run python' : './venv/bin/python';
+
+            const homeDir = user === 'root' ? '/root' : `/home/${user}`;
+            const python = usePoetry ? `${homeDir}/.local/bin/poetry run python` : './venv/bin/python';
+
             const collectRes = await System.run(`${python} manage.py collectstatic --noinput`, appPath, {}, onLog);
             if (!collectRes.success) return collectRes;
             return await System.run(`${python} manage.py migrate`, appPath, {}, onLog);
@@ -89,6 +103,11 @@ export class AppManager {
         const appPath = path.join(this.APPS_DIR, appName);
         let cmd = startCommand;
 
+        const { readJSON } = await import('../storage');
+        const config = await readJSON<Record<string, string>>('config.json');
+        const user = config?.PLATFORM_USER || 'deployer';
+        const homeDir = user === 'root' ? '/root' : `/home/${user}`;
+
         if (!cmd) {
             if (preset === 'nextjs') cmd = `pnpm start`;
             else if (preset === 'django') {
@@ -101,7 +120,7 @@ export class AppManager {
                         projectName = file; break;
                     }
                 }
-                const python = usePoetry ? '/home/deployer/.local/bin/poetry run' : './venv/bin';
+                const python = usePoetry ? `${homeDir}/.local/bin/poetry run` : './venv/bin';
                 cmd = `${python} gunicorn ${projectName}.wsgi:application --bind 0.0.0.0:${port}`;
             }
             else if (preset === 'vite' || preset === 'react') {
@@ -118,8 +137,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=deployer
-Group=deployer
+User=${user}
+Group=${user}
 WorkingDirectory=${appPath}
 Environment=NODE_ENV=production
 Environment=PORT=${port}
