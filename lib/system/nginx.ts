@@ -32,6 +32,10 @@ server {
 `;
 
     static async createConfig(appName: string, domain: string, port: number, preset: string = 'other') {
+        // If domain contains '/', it's a mounted path (e.g. example.com/api)
+        // We do NOT create a separate config file for it.
+        if (domain.includes('/')) return { success: true, message: "Mounted app, skipping main config generation." };
+
         let config = this.TEMPLATE.replace(/{{DOMAIN}}/g, domain)
             .replace(/{{PORT}}/g, port.toString())
             .replace(/{{APP_NAME}}/g, appName);
@@ -123,6 +127,50 @@ server {
         content = content.replace(regex, '\n');
         await fs.writeFile(configFile, content);
         return await this.reload();
+    }
+
+    static async addProxyLocation(appName: string, path: string, targetPort: number) {
+        const configFile = `/srv/nginx/${appName}`;
+        let content = await fs.readFile(configFile, 'utf-8');
+
+        // Normalize path (ensure leading slash)
+        const safePath = path.startsWith('/') ? path : `/${path}`;
+
+        if (content.includes(`location ${safePath} `)) {
+            return { success: false, message: `Location ${safePath} already exists in ${appName}` };
+        }
+
+        const locationBlock = `
+    location ${safePath} {
+        proxy_pass http://127.0.0.1:${targetPort};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+`;
+        // Insert before the last closing brace
+        content = content.replace(/\}\s*$/, `${locationBlock}\n}`);
+        await fs.writeFile(configFile, content);
+        return await this.reload();
+    }
+
+    static async removeProxyLocation(appName: string, path: string) {
+        const configFile = `/srv/nginx/${appName}`;
+        try {
+            let content = await fs.readFile(configFile, 'utf-8');
+            const safePath = path.startsWith('/') ? path : `/${path}`;
+            // Regex to find the specific location block
+            // Note: This is simple regex, robust parsing would handle nested braces but basic Nginx blocks usually don't nest locations this way in this setup
+            const regex = new RegExp(`\\s*location ${safePath} \\{[\\s\\S]*?\\}\\s*`);
+
+            if (!content.match(regex)) return { success: true, message: "Location not found" };
+
+            content = content.replace(regex, '\n');
+            await fs.writeFile(configFile, content);
+            return await this.reload();
+        } catch { return { success: false, message: "Config file not found" }; }
     }
 
     /**

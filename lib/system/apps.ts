@@ -37,6 +37,16 @@ export class AppManager {
         return await System.run('git pull', appPath);
     }
 
+    static async fetch(appName: string) {
+        const appPath = path.join(this.APPS_DIR, appName);
+        return await System.run('git fetch origin', appPath);
+    }
+
+    static async checkout(appName: string, commit: string) {
+        const appPath = path.join(this.APPS_DIR, appName);
+        return await System.run(`git reset --hard ${commit}`, appPath);
+    }
+
     static async install(appName: string, preset: string = 'other', onLog?: (log: string) => void) {
         const appPath = path.join(this.APPS_DIR, appName);
 
@@ -50,19 +60,19 @@ export class AppManager {
                 await fs.access(path.join(appPath, 'pyproject.toml'));
                 const env = { POETRY_VIRTUALENVS_IN_PROJECT: 'true' };
                 const poetryPath = `${homeDir}/.local/bin/poetry`;
-                const installRes = await System.run(`${poetryPath} install --no-root`, appPath, env, onLog);
+                const installRes = await System.run(`${poetryPath} install --no-root`, appPath, env, onLog, 1200000);
 
                 if (!installRes.success && installRes.stderr.includes('pyproject.toml changed significantly')) {
-                    await System.run(`${poetryPath} lock`, appPath, {}, onLog);
-                    return await System.run(`${poetryPath} install --no-root`, appPath, env, onLog);
+                    await System.run(`${poetryPath} lock`, appPath, {}, onLog, 1200000);
+                    return await System.run(`${poetryPath} install --no-root`, appPath, env, onLog, 1200000);
                 }
                 return installRes;
             } catch {
-                await System.run(`python3 -m venv venv`, appPath, {}, onLog);
-                return await System.run(`./venv/bin/pip install -r requirements.txt`, appPath, {}, onLog);
+                await System.run(`python3 -m venv venv`, appPath, {}, onLog, 1200000);
+                return await System.run(`./venv/bin/pip install -r requirements.txt`, appPath, {}, onLog, 1200000);
             }
         }
-        return await System.run('pnpm install', appPath, {}, onLog);
+        return await System.run('pnpm install', appPath, {}, onLog, 1200000);
     }
 
     static async build(appName: string, preset: string = 'other', onLog?: (log: string) => void) {
@@ -77,7 +87,7 @@ export class AppManager {
             if (os.userInfo().username === user) {
                 await System.run(`sudo chown -R ${user}:${user} ${appPath}`, undefined, {}, onLog);
             }
-            return await System.run('pnpm build', appPath, buildEnv, onLog);
+            return await System.run('pnpm build', appPath, buildEnv, onLog, 1200000);
         }
 
         if (preset === 'django') {
@@ -93,7 +103,7 @@ export class AppManager {
         }
 
         if (preset === 'vite' || preset === 'react') {
-            return await System.run('pnpm build', appPath, buildEnv, onLog);
+            return await System.run('pnpm build', appPath, buildEnv, onLog, 1200000);
         }
 
         return { success: true, stdout: 'Build not required', stderr: '' };
@@ -205,10 +215,15 @@ WantedBy=multi-user.target`;
             const cpuRes = await System.run(`systemctl show ${appName} --property=CPUUsageNSec`);
             const cpu = parseInt(cpuRes.stdout.split('=')[1]) || 0;
 
+            // Get uptime
+            const timeRes = await System.run(`systemctl show ${appName} --property=ActiveEnterTimestamp`);
+            const timeStr = timeRes.stdout.split('=')[1]?.trim();
+            const uptime = timeStr ? Date.now() - new Date(timeStr).getTime() : 0;
+
             return {
                 cpu: cpu > 0 ? Math.min((cpu / 1000000000) % 100, 100) : 0,
                 memory,
-                uptime: isActive ? Date.now() : 0,
+                uptime: isActive ? (uptime > 0 ? uptime : 0) : 0,
                 status: isActive ? 'online' : 'stopped'
             };
         } catch {
@@ -220,8 +235,13 @@ WantedBy=multi-user.target`;
         const appPath = path.join(this.APPS_DIR, appName);
         try {
             const branchRes = await System.run('git branch --show-current', appPath);
-            const commitRes = await System.run('git log -1 --format="%h - %s"', appPath);
-            return { branch: branchRes.stdout.trim(), commit: commitRes.stdout.trim() };
-        } catch { return { branch: 'unknown', commit: 'unknown' }; }
+            const commitRes = await System.run('git log -1 --format="%h|%s"', appPath);
+            const [hash, ...msgParts] = commitRes.stdout.trim().split('|');
+            return {
+                branch: branchRes.stdout.trim(),
+                commit: hash,
+                message: msgParts.join('|')
+            };
+        } catch { return { branch: 'unknown', commit: 'unknown', message: '' }; }
     }
 }

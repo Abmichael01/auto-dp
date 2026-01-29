@@ -2,13 +2,17 @@
 import os from 'os';
 import { exec } from 'child_process';
 import { promisify } from 'util';
+import fs from 'fs/promises';
 
 const execAsync = promisify(exec);
 
 export class System {
-    static async run(command: string, cwd?: string, env: Record<string, string> = {}, onLog?: (log: string) => void) {
+    static async run(command: string, cwd?: string, env: Record<string, string> = {}, onLog?: (log: string) => void, timeoutMs: number = 300000) {
+        // Local Execution Logic
         const { readJSON } = await import('../storage'); // Dynamic import to be safe
-        const config = await readJSON<Record<string, string>>('config.json');
+        let config;
+        try { config = await readJSON<Record<string, string>>('config.json'); } catch (e) { }
+
         const platformUser = config?.PLATFORM_USER || 'deployer';
         const currentUser = os.userInfo().username;
 
@@ -21,17 +25,7 @@ export class System {
 
         let finalCommand = fullCommand;
 
-        // If we are not the target user, sudo as them
-        // But if we are root, we can sudo to anyone.
-        // If we represent the platform (e.g. running as 'deployer' or 'ubuntu'), 
-        // and we want to run AS 'platformUser' (which might be the same).
-
-        // Logic:
-        // The goal is to enforce running as 'platformUser'.
-        // If current user IS 'platformUser', run directly.
-        // If current user IS NOT 'platformUser', try to sudo to 'platformUser'.
-
-        if (currentUser !== platformUser) {
+        if (currentUser !== platformUser && currentUser !== 'root') {
             const safeCommand = fullCommand.replace(/'/g, "'\\''");
             finalCommand = `sudo -u ${platformUser} bash -c '${safeCommand}'`;
         }
@@ -39,6 +33,12 @@ export class System {
         return new Promise<{ success: boolean, stdout: string, stderr: string }>((resolve) => {
             const { spawn } = require('child_process');
             const child = spawn('bash', ['-c', finalCommand], { cwd });
+
+            // specific timeout to prevent hangs (e.g. sudo password prompt)
+            const timeout = setTimeout(() => {
+                child.kill();
+                resolve({ success: false, stdout: '', stderr: 'Command timed out (possible sudo password prompt or hang)' });
+            }, timeoutMs);
 
             let stdout = '';
             let stderr = '';
@@ -56,10 +56,12 @@ export class System {
             });
 
             child.on('close', (code: number) => {
+                clearTimeout(timeout);
                 resolve({ success: code === 0, stdout, stderr });
             });
 
             child.on('error', (err: any) => {
+                clearTimeout(timeout);
                 const msg = err.message;
                 if (onLog) onLog(`ERROR: ${msg}\n`);
                 resolve({ success: false, stdout, stderr: msg });
@@ -87,18 +89,16 @@ export class System {
     static async runWithInput(command: string, input: string, cwd?: string) {
         const { spawn } = require('child_process');
         const { readJSON } = await import('../storage');
-        const config = await readJSON<Record<string, string>>('config.json');
+        let config;
+        try { config = await readJSON<Record<string, string>>('config.json'); } catch (e) { }
+
         const platformUser = config?.PLATFORM_USER || 'deployer';
         const currentUser = os.userInfo().username;
 
         let finalCommand = command;
         let args: string[] = [];
 
-        // Simple parsing for spawn (not perfect but robust for our usage)
-        // Actually, running via bash -c is safer for complex commands
-        const useShell = true;
-
-        if (currentUser !== platformUser) {
+        if (currentUser !== platformUser && currentUser !== 'root') {
             const safeCommand = command.replace(/'/g, "'\\''");
             finalCommand = `sudo`;
             args = ['-u', platformUser, 'bash', '-c', safeCommand];
@@ -130,5 +130,36 @@ export class System {
                 resolve({ success: false, stdout, stderr: err.message });
             });
         });
+    }
+
+    // FS Abstractions (kept, but local only)
+    static async exists(path: string): Promise<boolean> {
+        try {
+            await fs.access(path);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    static async mkdir(path: string) {
+        await fs.mkdir(path, { recursive: true });
+    }
+
+    static async writeFile(path: string, content: string) {
+        await fs.writeFile(path, content);
+    }
+
+    static async readdir(path: string): Promise<string[]> {
+        return await fs.readdir(path);
+    }
+
+    // Added during previous steps, keeping them
+    static async readFile(path: string): Promise<string> {
+        return await fs.readFile(path, 'utf-8');
+    }
+
+    static async unlink(path: string) {
+        await fs.unlink(path);
     }
 }

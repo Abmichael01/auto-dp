@@ -28,8 +28,10 @@ export interface Deployment {
     id: string;
     status: string;
     commit: string | null;
+    commitMessage?: string | null;
     logs: string | null;
     projectId: string;
+    trigger?: string; // 'manual', 'webhook', 'redeploy'
     createdAt: string;
 }
 
@@ -59,9 +61,12 @@ const project = {
         return projects.find(p => p.id === options.where.id || p.name === options.where.name) || null;
     },
 
-    async findFirst(options: { where: { name?: string; } }) {
+    async findFirst(options: { where: { name?: string; domain?: string } }) {
         const projects = await readJSON<Project[]>('projects.json') || [];
-        return projects.find(p => p.name === options.where.name) || null;
+        return projects.find(p =>
+            (options.where.name && p.name === options.where.name) ||
+            (options.where.domain && p.domain === options.where.domain)
+        ) || null;
     },
 
     async create(options: { data: Omit<Project, 'id' | 'createdAt' | 'updatedAt'> }) {
@@ -148,13 +153,27 @@ const deployment = {
         return deployments.find(d => d.id === options.where.id) || null;
     },
 
-    async create(options: { data: { projectId: string; status: string; commit?: string | null; logs?: string | null } }) {
+    async findFirst(options: { where: { projectId?: string; status?: string; }, orderBy?: { createdAt: 'desc' | 'asc' } }) {
+        const deployments = await readJSON<Deployment[]>('deployments.json') || [];
+        let filtered = deployments;
+        if (options.where.projectId) filtered = filtered.filter(d => d.projectId === options.where.projectId);
+        if (options.where.status) filtered = filtered.filter(d => d.status === options.where.status);
+
+        if (options?.orderBy?.createdAt === 'desc') {
+            filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        }
+        return filtered[0] || null;
+    },
+
+    async create(options: { data: { projectId: string; status: string; commit?: string | null; commitMessage?: string | null; logs?: string | null; trigger?: string } }) {
         const deployments = await readJSON<Deployment[]>('deployments.json') || [];
         const newDeployment: Deployment = {
             status: options.data.status,
             projectId: options.data.projectId,
             commit: options.data.commit || null,
+            commitMessage: options.data.commitMessage || null,
             logs: options.data.logs || null,
+            trigger: options.data.trigger || 'manual',
             id: cuid(),
             createdAt: new Date().toISOString()
         };

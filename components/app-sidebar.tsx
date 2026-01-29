@@ -8,7 +8,7 @@ import { useState, useEffect } from "react"
 import { useGitHubStore } from "@/lib/store"
 import { LogoutButton } from "./logout-button"
 
-export function AppSidebar() {
+export function AppSidebar({ className, mobile }: { className?: string; mobile?: boolean }) {
     const pathname = usePathname()
     const [isCollapsed, setIsCollapsed] = useState(false)
     const { status, checkStatus } = useGitHubStore()
@@ -62,12 +62,15 @@ export function AppSidebar() {
             isCollapsed ? "w-[60px] p-2" : "w-[240px] p-4"
         )}>
             {/* Toggle Button */}
-            <button
-                onClick={() => setIsCollapsed(!isCollapsed)}
-                className="absolute -right-3 top-6 w-6 h-6 bg-black border border-white/20 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors z-20 shadow-xl"
-            >
-                {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
-            </button>
+            {/* Toggle Button - only show on desktop */}
+            {!mobile && (
+                <button
+                    onClick={() => setIsCollapsed(!isCollapsed)}
+                    className="absolute -right-3 top-6 w-6 h-6 bg-black border border-white/20 rounded-full flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-colors z-20 shadow-xl"
+                >
+                    {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
+                </button>
+            )}
 
             {/* Header/Logo */}
             <div className={cn("flex items-center gap-3 mb-8 mt-2 transition-all", isCollapsed ? "justify-center px-0" : "px-2")}>

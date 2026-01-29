@@ -45,7 +45,7 @@ export async function deployApp(prevState: any, formData: FormData) {
         });
 
         const deployment = await prisma.deployment.create({
-            data: { projectId: project.id, status: 'building', logs: `Starting initial deployment for ${name}...\n` }
+            data: { projectId: project.id, status: 'building', logs: `Starting initial deployment for ${name}...\n`, trigger: 'manual' }
         });
 
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
@@ -160,11 +160,38 @@ export async function redeployApp(projectId: string) {
         data: {
             projectId: project.id,
             status: 'building',
-            logs: `Manual redeploy triggered...\n`
+            logs: `Manual redeploy triggered...\n`,
+            trigger: 'redeploy'
         }
     });
 
     runBuildProcess(deployment.id, project.id, project.name, project.preset, project.port).catch(console.error);
+
+    return { success: true, deploymentId: deployment.id };
+}
+
+export async function rollbackProject(projectId: string, deploymentId: string) {
+    const project = await prisma.project.findUnique({ where: { id: projectId } });
+    if (!project) return { success: false, message: 'Project not found' };
+
+    const targetDeployment = await prisma.deployment.findUnique({ where: { id: deploymentId } });
+    if (!targetDeployment) return { success: false, message: 'Deployment not found' };
+    if (!targetDeployment.commit) return { success: false, message: 'Cannot rollback: No commit hash recorded for this deployment.' };
+
+    const deployment = await prisma.deployment.create({
+        data: {
+            projectId: project.id,
+            status: 'building',
+            logs: `Manual rollback triggered to commit ${targetDeployment.commit} (from deployment ${targetDeployment.id.slice(0, 8)})...\n`,
+            trigger: 'rollback-manual',
+            commit: targetDeployment.commit
+        }
+    });
+
+    runBuildProcess(deployment.id, project.id, project.name, project.preset, project.port, {
+        targetCommit: targetDeployment.commit,
+        isRollback: true
+    }).catch(console.error);
 
     return { success: true, deploymentId: deployment.id };
 }
@@ -175,4 +202,55 @@ export async function getEnv(name: string) {
     });
     if (!project) return "";
     return project.envVars?.map((v: any) => `${v.key}=${v.value}`).join('\n') || "";
+}
+
+export async function checkDomainAvailability(domain: string) {
+    const project = await prisma.project.findFirst({ where: { domain } });
+    if (project) return { available: false, ownerId: project.id, ownerName: project.name };
+    return { available: true };
+}
+
+export async function configureDomain(projectId: string, domain: string, mountPath?: string) {
+    const project = await prisma.project.findUnique({ where: { id: projectId } });
+    if (!project) return { success: false, message: "Project not found" };
+
+    try {
+        // Cleanup old mount if exists
+        if (project.domain && project.domain.includes('/')) {
+             const [oldMasterDomain, ...rest] = project.domain.split('/');
+             const oldPath = rest.join('/');
+             const master = await prisma.project.findFirst({ where: { domain: oldMasterDomain } });
+             if (master) {
+                 await NginxManager.removeProxyLocation(master.name, oldPath);
+             }
+        }
+
+        if (mountPath) {
+            // Mount Mode
+            const master = await prisma.project.findFirst({ where: { domain } });
+            if (!master) return { success: false, message: "Master domain owner not found" };
+            
+            await NginxManager.addProxyLocation(master.name, mountPath, project.port);
+            
+            // Clean paths
+            const cleanPath = mountPath.startsWith('/') ? mountPath.slice(1) : mountPath;
+            await prisma.project.update({ 
+                where: { id: projectId }, 
+                data: { domain: `${domain}/${cleanPath}` } 
+            });
+        } else {
+            // Standalone Mode
+            await prisma.project.update({ where: { id: projectId }, data: { domain } });
+            if (domain) {
+                await NginxManager.createConfig(project.name, domain, project.port, project.preset);
+            } else {
+                 // If domain is empty, remove nginx config
+                 await NginxManager.delete(project.name);
+            }
+        }
+        revalidatePath(`/project/${project.name}`);
+        return { success: true };
+    } catch (e: any) {
+        return { success: false, message: e.message };
+    }
 }

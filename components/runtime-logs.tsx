@@ -21,7 +21,8 @@ import {
   Globe,
   Clock,
   Monitor,
-  ExternalLink
+  ExternalLink,
+  DownloadCloud
 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
@@ -328,6 +329,9 @@ export function RuntimeLogs({ projectName }: RuntimeLogsProps) {
           </Button>
           <Button variant="ghost" size="icon" onClick={downloadLogs} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5">
             <Download className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" onClick={() => window.open(`/auto-dp-admin/api/projects/${projectName}/logs/download`, '_blank')} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5" title="Download Full Server Log">
+            <DownloadCloud className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" onClick={() => setIsFullscreen(!isFullscreen)} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5">
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}

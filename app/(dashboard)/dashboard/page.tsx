@@ -8,6 +8,7 @@ import { redeployApp } from "@/app/actions";
 import { ShinyButton } from "@/components/shiny-button";
 
 // Separate Client Component for Charts and Stats
+import { ErrorBoundary } from "@/components/error-boundary";
 import { ProjectsGrid } from "@/components/projects-grid";
 import { DashboardStats } from "@/components/dashboard-stats";
 
@@ -18,8 +19,17 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const projects = await prisma.project.findMany({
-    orderBy: { createdAt: 'desc' }
-  });
+    orderBy: { createdAt: 'desc' },
+    include: {
+      deployments: {
+        orderBy: { createdAt: 'desc' },
+        take: 1
+      }
+    }
+  } as any);
+
+  // Serialize to handle Date objects for Client Component
+  const serializedProjects = JSON.parse(JSON.stringify(projects));
 
 
 
@@ -39,11 +49,15 @@ export default async function Home() {
       </div>
 
       {/* Stats Row */}
-      <DashboardStats />
+      <ErrorBoundary>
+        <DashboardStats />
+      </ErrorBoundary>
 
       <div className="space-y-4">
         <h1 className="text-xl font-semibold tracking-tight px-1">Deployments</h1>
-        <ProjectsGrid initialProjects={projects} redeployApp={redeployApp} />
+        <ErrorBoundary>
+          <ProjectsGrid initialProjects={serializedProjects} redeployApp={redeployApp} />
+        </ErrorBoundary>
       </div>
     </div>
   );

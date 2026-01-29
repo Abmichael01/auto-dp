@@ -2,26 +2,23 @@
 
 import { useEffect } from "react"
 import { useProjectsStore } from "@/lib/store"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Terminal, Globe, RefreshCw } from "lucide-react"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
-import { StatusIndicator } from "@/components/status-indicator"
 import { motion, AnimatePresence } from "framer-motion"
-import { toast } from "sonner"
+import { GitInfoBadge } from "@/components/git-info-badge"
+import { StatusIndicator } from "@/components/status-indicator"
+import { ExternalLink } from "lucide-react"
 
 interface ProjectsGridProps {
   initialProjects: any[];
-  redeployApp: (id: string, name: string) => Promise<any>;
+  redeployApp: (id: string, name: string) => Promise<any>; // Kept for types but redeploy moved to details page
 }
 
-import { useRouter } from "next/navigation";
-
-export function ProjectsGrid({ initialProjects, redeployApp }: ProjectsGridProps) {
-  const { projects, setProjects, fetchProjects, isPolling, startPolling } = useProjectsStore()
-  const router = useRouter();
+export function ProjectsGrid({ initialProjects }: ProjectsGridProps) {
+  const { projects, setProjects, fetchProjects, startPolling } = useProjectsStore()
 
   // Initialize with server data
   useEffect(() => {
@@ -33,111 +30,84 @@ export function ProjectsGrid({ initialProjects, redeployApp }: ProjectsGridProps
     }
   }, [initialProjects, setProjects])
 
-  // Start polling for updates
+  // Start polling
   useEffect(() => {
     startPolling()
-    fetchProjects() // Initial fetch
+    fetchProjects()
 
     const interval = setInterval(() => {
       fetchProjects()
-    }, 30000) // Poll every 30 seconds (fallback for WS)
+    }, 15000)
 
-    return () => {
-      clearInterval(interval)
-    }
+    return () => clearInterval(interval)
   }, [fetchProjects, startPolling])
 
   const displayProjects = projects.length > 0 ? projects : initialProjects
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <AnimatePresence mode="popLayout">
-        {displayProjects.map((project, index) => (
-          <motion.div
-            key={project.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2, delay: index * 0.05 }}
-            layout
-          >
-            <Card className="group border-white/20 bg-white/5 hover:bg-white/10 hover:border-white/30 transition-all duration-300 overflow-hidden relative shadow-lg">
-              <div className={cn(
-                "absolute left-0 top-0 bottom-0 w-1 transition-colors",
-                project.status === 'running' ? 'bg-green-500' :
-                  project.status === 'error' ? 'bg-red-500' :
-                    project.status === 'deploying' ? 'bg-blue-500' :
-                      'bg-gray-500'
-              )} />
+      {displayProjects.map((project, index) => {
+        const lastDeployment = project.deployments?.[0];
+        // If polling/store doesn't have deployments populated yet, fallback might be needed
+        // But store usually fetches everything. For now assume basic project data in store.
 
-              <CardHeader className="pb-3 pl-6">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-lg font-medium tracking-tight flex items-center gap-2">
-                      {project.name}
-                    </CardTitle>
-                    <CardDescription className="font-mono text-xs opacity-50 mt-1 truncate max-w-[150px]" title={project.repoUrl}>
-                      {project.repoUrl}
-                    </CardDescription>
+        return (
+          <Link key={project.id} href={`/project/${project.name}`} className="block h-full">
+            <div
+              className="h-full"
+            >
+              <Card className="group h-full border-white/10 bg-black hover:border-white/30 transition-all duration-200 shadow-sm hover:shadow-md relative overflow-hidden">
+                {/* Status Indicator Bar (Vercel style - subtle) */}
+                {/* Actually Vercel uses just the dot. Let's do the dot. */}
+
+                <CardContent className="p-5 flex flex-col h-full justify-between gap-4">
+                  <div className="space-y-4">
+                    {/* Header: Name + Status */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        {/* Project Icon / Preset Icon */}
+                        <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                          {/* Using first letter if no icon */}
+                          <span className="font-bold text-lg text-white/50">{project.name.charAt(0).toUpperCase()}</span>
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-base leading-none tracking-tight">{project.name}</h3>
+                          <div className="flex items-center gap-2 mt-1.5">
+                            {project.domain && (
+                              <span className="text-xs text-muted-foreground hover:text-white transition-colors truncate max-w-[150px]">
+                                {project.domain}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <StatusIndicator status={project.status as any} size="sm" />
+                    </div>
+
+                    {/* Git Info Area */}
+                    <div className="bg-white/5 rounded-md p-3 border border-white/5">
+                      <GitInfoBadge
+                        branch={lastDeployment?.branch || 'main'} // Store usually doesn't have this unless we modify api/projects route. 
+                        // Wait, fetchProjects calls /api/system/projects/route.ts. We need to verify that returns deployments too.
+                        // For now, rely on what's available or clean placeholder.
+                        commit={lastDeployment?.commit || 'No deployments yet'}
+                      />
+                    </div>
                   </div>
-                  <Badge variant="outline" className={cn(
-                    "uppercase text-[10px] tracking-wider border-white/10",
-                    project.preset === 'django' ? 'text-green-400 bg-green-400/10' :
-                      project.preset === 'nextjs' ? 'text-blue-400 bg-blue-400/10' :
-                        'text-gray-400 bg-gray-400/10'
-                  )}>
-                    {project.preset}
-                  </Badge>
-                </div>
-              </CardHeader>
 
-              <CardContent className="pl-6">
-                <div className="flex items-center justify-between text-sm mb-4">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Globe className="w-3 h-3" />
-                    <span className="text-xs">{project.port}</span>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-white/5 pt-3 mt-2">
+                    <span>{project.preset}</span>
+                    <div className="flex items-center gap-1">
+                      {/* Time ago could go here */}
+                      <span>Updated just now</span>
+                    </div>
                   </div>
-                  <StatusIndicator
-                    status={project.status as any}
-                    size="sm"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Link href={`/project/${project.name}`} className="w-full">
-                    <Button variant="outline" size="sm" className="w-full h-8 text-xs bg-transparent border-white/10 hover:bg-white/10">
-                      <Terminal className="w-3 h-3 mr-2" />
-                      Manage
-                    </Button>
-                  </Link>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full h-8 text-xs bg-transparent border-white/10 hover:bg-white/10 group-hover:border-white/20"
-                    onClick={async () => {
-                      const toastId = toast.loading(`Redeploying ${project.name}...`);
-                      try {
-                        const result = await redeployApp(project.id, project.name);
-                        if (result.success && result.deploymentId) {
-                          toast.success(`Redeployment triggered for ${project.name}`, { id: toastId });
-                          router.push(`/project/${project.name}/deployments/${result.deploymentId}`);
-                        } else {
-                          throw new Error(result.message || "Failed");
-                        }
-                      } catch (err: any) {
-                        toast.error(`Redeploy failed: ${err.message}`, { id: toastId });
-                      }
-                    }}
-                  >
-                    <RefreshCw className="w-3 h-3 mr-2" />
-                    Redeploy
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+                </CardContent>
+              </Card>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   )
 }

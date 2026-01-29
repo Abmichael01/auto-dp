@@ -4,7 +4,7 @@ import { AppManager, NginxManager, GitManager, SslManager } from '@/lib/system';
 import { LogStream } from './log-stream';
 import { broadcastToAll } from './websocket';
 
-export async function runBuildProcess(deploymentId: string, projectId: string, appName: string, preset: string, port: number, options: { isFirstRun?: boolean, repoUrl?: string, webhookConfig?: { url: string, secret: string } } = {}) {
+export async function runBuildProcess(deploymentId: string, projectId: string, appName: string, preset: string, port: number, options: { isFirstRun?: boolean, repoUrl?: string, webhookConfig?: { url: string, secret: string }, targetCommit?: string, isRollback?: boolean } = {}) {
     // Helper to append logs to file (not DB)
     const appendLog = async (newLogs: string) => {
         await LogStream.appendLog(deploymentId, newLogs);
@@ -46,11 +46,32 @@ export async function runBuildProcess(deploymentId: string, projectId: string, a
             await appendLog(`[GIT] ${cloneRes.stdout}\n${cloneRes.stderr}\n`);
             if (!cloneRes.success) throw new Error(`Clone failed: ${cloneRes.stderr || (cloneRes as any).error}`);
         } else {
-            // Pull
-            await appendLog("Pulling latest changes...\n");
-            const pullRes = await AppManager.pull(appName);
-            await appendLog(`[GIT] ${pullRes.stdout}\n${pullRes.stderr}\n`);
-            if (!pullRes.success) throw new Error(`Pull failed: ${pullRes.stderr}`);
+            // Update Code
+            if (options.targetCommit) {
+                await appendLog(`Fetching updates and checking out commit ${options.targetCommit}...\n`);
+                await AppManager.fetch(appName);
+                const checkoutRes = await AppManager.checkout(appName, options.targetCommit);
+                await appendLog(`[GIT] ${checkoutRes.stdout}\n${checkoutRes.stderr}\n`);
+                if (!checkoutRes.success) throw new Error(`Checkout failed: ${checkoutRes.stderr}`);
+            } else {
+                await appendLog("Pulling latest changes...\n");
+                const pullRes = await AppManager.pull(appName);
+                await appendLog(`[GIT] ${pullRes.stdout}\n${pullRes.stderr}\n`);
+                if (!pullRes.success) throw new Error(`Pull failed: ${pullRes.stderr}`);
+            }
+        }
+
+        // Capture Commit Info
+        const gitInfo = await AppManager.getGitInfo(appName);
+        if (gitInfo.commit && gitInfo.commit !== 'unknown') {
+            await prisma.deployment.update({
+                where: { id: deploymentId },
+                data: {
+                    commit: gitInfo.commit,
+                    commitMessage: gitInfo.message
+                }
+            });
+            await appendLog(`[GIT] Current Commit: ${gitInfo.commit} - ${gitInfo.message}\n`);
         }
 
         // Stop
@@ -200,6 +221,41 @@ export async function runBuildProcess(deploymentId: string, projectId: string, a
             }
         } catch (emailErr) {
             console.error("Failed to send failure email:", emailErr);
+        }
+
+        // Auto-Rollback Logic
+        if (!options.isRollback) {
+            try {
+                const lastSuccess = await prisma.deployment.findFirst({
+                    where: { projectId, status: 'success' },
+                    orderBy: { createdAt: 'desc' }
+                });
+
+                if (lastSuccess && lastSuccess.commit) {
+                    await appendLog(`\n[ROLLBACK] Deployment failed. Initiating auto-rollback to last stable commit: ${lastSuccess.commit}\n`);
+
+                    const rollbackDeployment = await prisma.deployment.create({
+                        data: {
+                            projectId,
+                            status: 'building',
+                            logs: `[AUTO-ROLLBACK] Logic triggered by failure of deployment ${deploymentId}.\nReverting to commit ${lastSuccess.commit}...\n`,
+                            trigger: 'rollback-auto',
+                            commit: lastSuccess.commit
+                        }
+                    });
+
+                    // Trigger rollback deployment (fire and forget)
+                    runBuildProcess(rollbackDeployment.id, projectId, appName, preset, port, {
+                        targetCommit: lastSuccess.commit,
+                        isRollback: true
+                    }).catch(console.error);
+                } else {
+                    await appendLog(`\n[ROLLBACK] No previous successful deployment found to roll back to.\n`);
+                }
+            } catch (rollbackErr) {
+                console.error("Auto-rollback failed:", rollbackErr);
+                await appendLog(`\n[ROLLBACK] Failed to initiate auto-rollback: ${rollbackErr}\n`);
+            }
         }
     }
 }

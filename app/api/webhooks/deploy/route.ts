@@ -71,7 +71,8 @@ export async function POST(req: NextRequest) {
                 projectId: project.id,
                 status: 'building',
                 logs: 'Webhook triggered deployment...\n',
-                commit: payload.after || payload.head_commit?.id // Store commit hash if available
+                commit: payload.after || payload.head_commit?.id, // Store commit hash if available
+                trigger: 'webhook'
             }
         });
 
@@ -88,4 +89,12 @@ export async function POST(req: NextRequest) {
         console.error('Webhook Error:', error);
         return NextResponse.json({ error: error.message }, { status: 500 });
     }
+}
+
+export async function GET() {
+    return NextResponse.json({
+        status: 'active',
+        message: 'Webhook endpoint is listening. Please use POST method with a valid payload to trigger deployments.',
+        documentation: 'https://docs.github.com/en/webhooks'
+    });
 }
