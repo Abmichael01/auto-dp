@@ -34,7 +34,7 @@ export function RealTimeLogs({ deploymentId, initialLogs, initialStatus }: RealT
     const fetchLogs = async () => {
       try {
         const response = await fetch(
-          `/auto-dp-admin/api/deployments/${deploymentId}/stream?lastLength=${logsLengthRef.current}`
+          `/api/deployments/${deploymentId}/stream?lastLength=${logsLengthRef.current}`
         )
         
         if (!response.ok) return

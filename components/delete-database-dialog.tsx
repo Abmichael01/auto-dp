@@ -3,23 +3,23 @@
 
 import { useState } from "react";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { deleteDatabase } from "@/app/actions";
+import { deleteDatabase, deleteRedisInstance } from "@/app/actions";
 import { useRouter } from "next/navigation";
 
-export function DeleteDatabaseDialog({ dbName }: { dbName: string }) {
+export function DeleteDatabaseDialog({ dbName, type = 'postgres' }: { dbName: string, type?: 'postgres' | 'redis' }) {
     const [loading, setLoading] = useState(false);
     const [open, setOpen] = useState(false);
     const router = useRouter();
@@ -28,9 +28,12 @@ export function DeleteDatabaseDialog({ dbName }: { dbName: string }) {
         setLoading(true);
         const toastId = toast.loading(`Deleting ${dbName}...`);
         try {
-            const res = await deleteDatabase(dbName);
+            const res = type === 'postgres'
+                ? await deleteDatabase(dbName)
+                : await deleteRedisInstance(dbName);
+
             if (res.success) {
-                toast.success("Database deleted", { id: toastId });
+                toast.success(`${type === 'postgres' ? 'Database' : 'Redis instance'} deleted`, { id: toastId });
                 setOpen(false);
                 router.refresh();
             } else {

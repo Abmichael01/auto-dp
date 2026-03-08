@@ -15,12 +15,7 @@ app.prepare().then(() => {
     try {
       const parsedUrl = parse(req.url || '/', true);
 
-      // Redirect root to auto-dp-admin
-      if (parsedUrl.pathname === '/') {
-        res.writeHead(307, { Location: '/auto-dp-admin' });
-        res.end();
-        return;
-      }
+
 
       await handle(req, res, parsedUrl);
     } catch (err) {
@@ -37,7 +32,7 @@ app.prepare().then(() => {
   server.on('upgrade', (request, socket, head) => {
     const pathname = parse(request.url || '', true).pathname;
 
-    if (pathname === '/auto-dp-admin/api/ws') {
+    if (pathname === '/api/ws') {
       wss?.handleUpgrade(request, socket, head, (ws) => {
         wss?.emit('connection', ws, request);
       });

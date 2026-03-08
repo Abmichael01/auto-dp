@@ -53,7 +53,7 @@ export const useGitHubStore = create<GitHubStore>((set, get) => ({
     }));
     
     try {
-      const response = await fetch('/auto-dp-admin/api/github-status');
+      const response = await fetch('/api/github-status');
       const data = await response.json();
       
       set((state) => ({
@@ -115,7 +115,7 @@ export const useProjectsStore = create<ProjectsStore>((set, get) => ({
   
   fetchProjects: async () => {
     try {
-      const response = await fetch('/auto-dp-admin/api/projects');
+      const response = await fetch('/api/projects');
       const data = await response.json();
       
       set({ 
@@ -174,7 +174,7 @@ export const useDeploymentLogsStore = create<DeploymentLogsStore>((set, get) => 
   
   fetchLog: async (deploymentId) => {
     try {
-      const response = await fetch(`/auto-dp-admin/api/deployments/${deploymentId}/logs`);
+      const response = await fetch(`/api/deployments/${deploymentId}/logs`);
       const data = await response.json();
       
       get().setLog(deploymentId, {

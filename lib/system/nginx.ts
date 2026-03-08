@@ -20,8 +20,8 @@ server {
         proxy_cache_bypass $http_upgrade;
     }
 
-    location /auto-dp-admin {
-        proxy_pass http://127.0.0.1:${process.env.PORT || 3000}/auto-dp-admin;
+    location  {
+        proxy_pass http://127.0.0.1:${process.env.PORT || 3000};
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -89,13 +89,13 @@ server {
         const configFile = `/srv/nginx/${appName}`;
         let content = await fs.readFile(configFile, 'utf-8');
 
-        if (content.includes('location /auto-dp-admin')) {
+        if (content.includes('location ')) {
             return { success: true, message: "Admin location already exists" };
         }
 
         const adminBlock = `
-    location /auto-dp-admin {
-        proxy_pass http://127.0.0.1:${process.env.PORT || 3000}/auto-dp-admin;
+    location  {
+        proxy_pass http://127.0.0.1:${process.env.PORT || 3000};
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -118,7 +118,7 @@ server {
     static async removeAdminLocation(appName: string) {
         const configFile = `/srv/nginx/${appName}`;
         let content = await fs.readFile(configFile, 'utf-8');
-        const regex = /\s*location \/auto-dp-admin \{[\s\S]*?\}\s*/;
+        const regex = /\s*location \ \{[\s\S]*?\}\s*/;
 
         if (!content.match(regex)) {
             return { success: true, message: "Admin location not found" };

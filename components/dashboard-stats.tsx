@@ -21,7 +21,7 @@ export function DashboardStats() {
   const { data: stats, isLoading } = useQuery<Stats>({
       queryKey: ['system-stats'],
       queryFn: async () => {
-         const res = await fetch('/auto-dp-admin/api/system/stats');
+         const res = await fetch('/api/system/stats');
          if (!res.ok) throw new Error('Failed to fetch stats');
          return res.json();
       },

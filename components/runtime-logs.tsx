@@ -83,7 +83,7 @@ export function RuntimeLogs({ projectName }: RuntimeLogsProps) {
     const connect = () => {
       if (eventSourceRef.current?.readyState === 1) return;
 
-      const url = `/auto-dp-admin/api/projects/${projectName}/logs/stream`;
+      const url = `/api/projects/${projectName}/logs/stream`;
       const es = new EventSource(url);
       eventSourceRef.current = es;
 
@@ -330,7 +330,7 @@ export function RuntimeLogs({ projectName }: RuntimeLogsProps) {
           <Button variant="ghost" size="icon" onClick={downloadLogs} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5">
             <Download className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => window.open(`/auto-dp-admin/api/projects/${projectName}/logs/download`, '_blank')} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5" title="Download Full Server Log">
+          <Button variant="ghost" size="icon" onClick={() => window.open(`/api/projects/${projectName}/logs/download`, '_blank')} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5" title="Download Full Server Log">
             <DownloadCloud className="h-4 w-4" />
           </Button>
           <Button variant="ghost" size="icon" onClick={() => setIsFullscreen(!isFullscreen)} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-white/5">

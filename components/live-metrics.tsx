@@ -20,7 +20,7 @@ export function LiveMetrics({ projectName, port }: { projectName: string, port: 
     // Initial fetch
     const fetchMetrics = async () => {
       try {
-        const res = await fetch(`/auto-dp-admin/api/projects/${projectName}/metrics`);
+        const res = await fetch(`/api/projects/${projectName}/metrics`);
         if (!res.ok) throw new Error();
         const data = await res.json();
         setMetrics(data);

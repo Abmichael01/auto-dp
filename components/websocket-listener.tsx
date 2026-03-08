@@ -12,7 +12,7 @@ export function WebSocketListener() {
     useEffect(() => {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const host = window.location.host;
-        const wsUrl = `${protocol}//${host}/auto-dp-admin/api/ws`;
+        const wsUrl = `${protocol}//${host}/api/ws`;
 
         function connect() {
             console.log('🔌 Connecting to WebSocket...');

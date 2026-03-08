@@ -23,7 +23,7 @@ export function WebhookSettings({ projectName, initialSecret }: WebhookSettingsP
         setOrigin(window.location.origin);
     }, []);
 
-    const webhookUrl = `${origin}/auto-dp-admin/api/webhooks/deploy`;
+    const webhookUrl = `${origin}/api/webhooks/deploy`;
 
     const handleCopy = async (text: string, isUrl: boolean) => {
         try {

@@ -21,7 +21,7 @@ export function WebSocketLogs({ deploymentId, initialLogs, initialStatus }: WebS
   useEffect(() => {
     const connect = () => {
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/auto-dp-admin/api/ws`;
+      const wsUrl = `${protocol}//${window.location.host}/api/ws`;
       
       console.log('🔌 Connecting to WebSocket:', wsUrl);
       const ws = new WebSocket(wsUrl);

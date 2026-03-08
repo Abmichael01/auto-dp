@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, Plus, ChevronLeft, ChevronRight, Hexagon, Github, Database, Package } from "lucide-react"
+import { Home, Plus, ChevronLeft, ChevronRight, Hexagon, Github, Database, Package, Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState, useEffect } from "react"
 import { useGitHubStore } from "@/lib/store"
@@ -40,9 +40,14 @@ export function AppSidebar({ className, mobile }: { className?: string; mobile?:
             icon: Plus,
         },
         {
-            title: "Databases",
+            title: "Postgres",
             url: "/databases",
             icon: Database,
+        },
+        {
+            title: "Redis",
+            url: "/redis",
+            icon: Zap,
         },
         {
             title: "Packages",

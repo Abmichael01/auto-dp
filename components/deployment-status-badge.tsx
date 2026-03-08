@@ -16,7 +16,7 @@ export function DeploymentStatusBadge({ initialStatus, deploymentId }: Deploymen
   useEffect(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const host = window.location.host;
-    const wsUrl = `${protocol}//${host}/auto-dp-admin/api/ws`;
+    const wsUrl = `${protocol}//${host}/api/ws`;
 
     function connect() {
       const socket = new WebSocket(wsUrl);
