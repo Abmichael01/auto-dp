@@ -56,54 +56,64 @@ export function ProjectsGrid({ initialProjects }: ProjectsGridProps) {
             <div
               className="h-full"
             >
-              <Card className="group h-full border-white/10 bg-black hover:border-white/30 transition-all duration-200 shadow-sm hover:shadow-md relative overflow-hidden">
-                {/* Status Indicator Bar (Vercel style - subtle) */}
-                {/* Actually Vercel uses just the dot. Let's do the dot. */}
+              <Card className="group h-full border-white/10 bg-black hover:border-white/30 transition-all duration-200 shadow-sm hover:shadow-md relative overflow-hidden flex flex-col">
+                {/* Project Preview Image (Vercel Style) */}
+                <div className="h-32 w-full bg-white/5 border-b border-white/10 relative overflow-hidden shrink-0">
+                  {project.previewUrl ? (
+                    <img 
+                      src={project.previewUrl} 
+                      alt={project.name} 
+                      className="w-full h-full object-cover opacity-50 group-hover:opacity-80 transition-opacity duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center opacity-20">
+                      <div className="w-12 h-12 rounded-full border-2 border-white/20 flex items-center justify-center">
+                        <span className="text-xl font-bold">{project.name.charAt(0).toUpperCase()}</span>
+                      </div>
+                    </div>
+                  )}
+                  {/* Status Overlay */}
+                  <div className="absolute top-3 right-3">
+                    <StatusIndicator status={project.status as any} size="sm" />
+                  </div>
+                </div>
 
-                <CardContent className="p-5 flex flex-col h-full justify-between gap-4">
+                <CardContent className="p-5 flex flex-col h-full justify-between gap-4 flex-grow">
                   <div className="space-y-4">
-                    {/* Header: Name + Status */}
+                    {/* Header: Name + Status (Already handled above for visual balance) */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        {/* Project Icon / Preset Icon */}
-                        <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                          {/* Using first letter if no icon */}
-                          <span className="font-bold text-lg text-white/50">{project.name.charAt(0).toUpperCase()}</span>
-                        </div>
                         <div>
                           <h3 className="font-semibold text-base leading-none tracking-tight">{project.name}</h3>
                           <div className="flex items-center gap-2 mt-1.5">
                             {project.domain && (
-                              <span className="text-xs text-muted-foreground hover:text-white transition-colors truncate max-w-[150px]">
+                              <span className="text-xs text-muted-foreground hover:text-white transition-colors truncate max-w-[200px]">
                                 {project.domain}
                               </span>
                             )}
                           </div>
                         </div>
                       </div>
-                      <StatusIndicator status={project.status as any} size="sm" />
                     </div>
 
                     {/* Git Info Area */}
                     <div className="bg-white/5 rounded-md p-3 border border-white/5">
                       <GitInfoBadge
-                        branch={lastDeployment?.branch || 'main'} // Store usually doesn't have this unless we modify api/projects route. 
-                        // Wait, fetchProjects calls /api/system/projects/route.ts. We need to verify that returns deployments too.
-                        // For now, rely on what's available or clean placeholder.
+                        branch={lastDeployment?.branch || 'main'}
                         commit={lastDeployment?.commit || 'No deployments yet'}
                       />
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-white/5 pt-3 mt-2">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-white/5 pt-3 mt-auto">
                     <span>{project.preset}</span>
                     <div className="flex items-center gap-1">
-                      {/* Time ago could go here */}
-                      <span>Updated just now</span>
+                      <span>{project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : 'Updated just now'}</span>
                     </div>
                   </div>
                 </CardContent>
               </Card>
+
             </div>
           </Link>
         );

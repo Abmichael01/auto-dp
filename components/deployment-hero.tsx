@@ -39,12 +39,20 @@ export function DeploymentHero({ deployment, projectName, domain }: DeploymentHe
                         <div className="relative w-full h-full overflow-hidden">
                             {/* Screenshot Image */}
                             <img
-                                src={`https://s0.wp.com/mshots/v1/${encodeURIComponent(`https://${domain}?_deploy=${deployment.id}`)}?w=800&h=600`}
+                                src={deployment.previewUrl || `https://s0.wp.com/mshots/v1/${encodeURIComponent(`https://${domain}?_deploy=${deployment.id}`)}?w=800&h=600`}
                                 alt={`Preview of ${domain}`}
                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                                onError={(e) => {
+                                    // Fallback if local image fails
+                                    const img = e.target as HTMLImageElement;
+                                    if (!img.src.includes('s0.wp.com')) {
+                                        img.src = `https://s0.wp.com/mshots/v1/${encodeURIComponent(`https://${domain}?_deploy=${deployment.id}`)}?w=800&h=600`;
+                                    }
+                                }}
                             />
                             {/* Overlay gradient */}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+
                         </div>
                     ) : (
                         <div className="text-center space-y-2 p-6">

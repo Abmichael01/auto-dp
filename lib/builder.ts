@@ -171,6 +171,12 @@ export async function runBuildProcess(deploymentId: string, projectId: string, a
         });
         await notifyDeploymentUpdate('success');
 
+        // Trigger screenshot capture in background
+        if (project.domain) {
+            import('@/lib/screenshot').then(m => m.captureScreenshot(projectId, deploymentId, project.domain!)).catch(console.error);
+        }
+
+
         if (options.webhookConfig && options.repoUrl) {
             await appendLog("Configuring webhook...\n");
             const webhookRes = await GitManager.createWebhook(options.repoUrl, options.webhookConfig.url, options.webhookConfig.secret);

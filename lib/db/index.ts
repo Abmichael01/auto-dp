@@ -14,6 +14,7 @@ export interface Project {
     webhookSecret: string;
     createdAt: string;
     updatedAt: string;
+    previewUrl?: string | null;
     envVars?: EnvVar[];
 }
 
@@ -33,6 +34,7 @@ export interface Deployment {
     projectId: string;
     trigger?: string; // 'manual', 'webhook', 'redeploy'
     createdAt: string;
+    previewUrl?: string | null;
 }
 
 export interface GlobalSetting {
@@ -165,7 +167,7 @@ const deployment = {
         return filtered[0] || null;
     },
 
-    async create(options: { data: { projectId: string; status: string; commit?: string | null; commitMessage?: string | null; logs?: string | null; trigger?: string } }) {
+    async create(options: { data: { projectId: string; status: string; commit?: string | null; commitMessage?: string | null; logs?: string | null; trigger?: string; previewUrl?: string | null } }) {
         const deployments = await readJSON<Deployment[]>('deployments.json') || [];
         const newDeployment: Deployment = {
             status: options.data.status,
@@ -175,7 +177,8 @@ const deployment = {
             logs: options.data.logs || null,
             trigger: options.data.trigger || 'manual',
             id: cuid(),
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            previewUrl: options.data.previewUrl || null
         };
         deployments.push(newDeployment);
         await writeJSON('deployments.json', deployments);
